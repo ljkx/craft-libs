@@ -329,6 +329,12 @@ pub enum ThumbBadge {
     /// A video layer: a film strip, so a blank video layer is told from an empty pixel layer
     /// (photocraft#20359). The row's description names the layer a video layer.
     Video,
+    /// A linked smart object (File > Place Linked): a chain link in place of the smart object's window glyph, as the
+    /// reference application's (photocraft#14118).
+    Linked,
+    /// A linked smart object whose file is missing: the chain link broken, in the bad status colour, until the file
+    /// is back and the app gives [`Linked`](Self::Linked) again.
+    LinkMissing,
 }
 
 /// What a layer is.

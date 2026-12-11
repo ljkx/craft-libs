@@ -537,27 +537,41 @@ fn paint_reference_icons(ui: &egui::Ui) {
     }
 }
 
-/// The texture of the reference icon `icon` (0 `link`, 1 `unlink`, 2 `app_window`) of `side` points among `shapes`.
-fn reference_texture(shapes: &[egui::Shape], icon: usize, side: f32) -> egui::TextureId {
+/// Which picture a textured mesh shows: its texture and the part of it its vertices sample. Icons can share one atlas
+/// texture, so the texture alone does not tell them apart.
+type Picture = (egui::TextureId, [u32; 4]);
+
+/// The [`Picture`] of `mesh`.
+fn picture(mesh: &egui::Mesh) -> Picture {
+    let (mut lo, mut hi) = (egui::pos2(f32::INFINITY, f32::INFINITY), egui::pos2(f32::NEG_INFINITY, f32::NEG_INFINITY));
+    for v in &mesh.vertices {
+        lo = lo.min(v.uv);
+        hi = hi.max(v.uv);
+    }
+    (mesh.texture_id, [lo.x, lo.y, hi.x, hi.y].map(f32::to_bits))
+}
+
+/// The picture of the reference icon `icon` (0 `link`, 1 `unlink`, 2 `app_window`) of `side` points among `shapes`.
+fn reference_texture(shapes: &[egui::Shape], icon: usize, side: f32) -> Picture {
     let at = egui::Rect::from_min_size(egui::pos2(REFERENCE_X + 30.0 * icon as f32, 20.0 * side), Vec2::splat(side));
     shapes
         .iter()
         .find_map(|shape| match shape {
-            egui::Shape::Mesh(mesh) if at.expand(0.5).contains_rect(mesh.calc_bounds()) => Some(mesh.texture_id),
+            egui::Shape::Mesh(mesh) if at.expand(0.5).contains_rect(mesh.calc_bounds()) => Some(picture(mesh)),
             _ => None,
         })
         .unwrap_or_else(|| panic!("no reference icon {icon} at {side} points"))
 }
 
 /// The icons painted wholly inside the bottom corner of the thumbnail `thumb`, leaving out the kind glyph centred on
-/// the tile (on a small thumbnail it reaches into the corner too): each textured mesh's bounds, texture and tint.
-fn badge_icons(shapes: &[egui::Shape], thumb: egui::Rect) -> Vec<(egui::Rect, egui::TextureId, egui::Color32)> {
+/// the tile (on a small thumbnail it reaches into the corner too): each textured mesh's bounds, picture and tint.
+fn badge_icons(shapes: &[egui::Shape], thumb: egui::Rect) -> Vec<(egui::Rect, Picture, egui::Color32)> {
     let corner = egui::Rect::from_min_max(thumb.max - Vec2::splat(18.5), thumb.max + Vec2::splat(0.5));
     shapes
         .iter()
         .filter_map(|shape| match shape {
             egui::Shape::Mesh(mesh) if mesh.texture_id != egui::TextureId::default() && !mesh.vertices.is_empty() => {
-                Some((mesh.calc_bounds(), mesh.texture_id, mesh.vertices[0].color))
+                Some((mesh.calc_bounds(), picture(mesh), mesh.vertices[0].color))
             }
             _ => None,
         })

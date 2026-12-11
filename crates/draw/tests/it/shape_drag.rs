@@ -275,7 +275,7 @@ fn triangle_gear(constraint: BoxConstraint, change: impl FnOnce(&mut BoxConstrai
 /// The box `[x0, y0, x1, y1]` of the triangle the last drag committed, to hundredths.
 fn triangle_box(shapes: &Shapes) -> Option<[f64; 4]> {
     match shapes.committed() {
-        Some(ShapeGeometry::Triangle { rect }) => Some([rect.x0, rect.y0, rect.x1, rect.y1].map(|v| (v * 100.0).round() / 100.0)),
+        Some(ShapeGeometry::Triangle { rect, .. }) => Some([rect.x0, rect.y0, rect.x1, rect.y1].map(|v| (v * 100.0).round() / 100.0)),
         _ => None,
     }
 }

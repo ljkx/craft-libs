@@ -1307,7 +1307,7 @@ fn a_convert_anchor_reach_in_device_pixels_holds_on_every_display_scale() {
         h.drag(at, vec2(0.0, FAR));
         let st = h.state.borrow();
         match st.changes.last() {
-            Some(PathEdit::Convert { path: 1, knot, out: Some(_) }) if *knot == kr(0) => true,
+            Some(PathEdit::Convert { path: 1, knot, out: Some(_), .. }) if *knot == kr(0) => true,
             None => false,
             other => panic!("{px} px at display scale {ppp}: {other:?}"),
         }
@@ -1350,7 +1350,7 @@ fn a_kept_convert_reach_follows_the_display_scale() {
     let at = h.screen(anchor) - vec2(5.0 / 0.5, 0.0);
     h.drag(at, vec2(0.0, FAR));
     assert!(
-        matches!(h.last_change(), Some(PathEdit::Convert { path: 1, knot, out: Some(_) }) if knot == kr(0)),
+        matches!(h.last_change(), Some(PathEdit::Convert { path: 1, knot, out: Some(_), .. }) if knot == kr(0)),
         "5 px at display scale 0.5 after a pass at 1: {:?}",
         h.last_change()
     );
